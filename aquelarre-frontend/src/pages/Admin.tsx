@@ -220,7 +220,7 @@ function SeccionApartados() {
       </div>
       <table className="w-full text-[13px]">
         <thead className="bg-bruja-50 text-left text-plum/60">
-          <tr><th className="p-3">Folio</th><th className="p-3">Cliente</th><th className="p-3">Telefono</th><th className="p-3">Correo</th><th className="p-3">Total</th><th className="p-3">Estado</th><th className="p-3">Cambiar a</th></tr>
+          <tr><th className="p-3">Folio</th><th className="p-3">Cliente</th><th className="p-3">Telefono</th><th className="p-3">Productos</th><th className="p-3">Total</th><th className="p-3">Estado</th><th className="p-3">Cambiar a</th></tr>
         </thead>
         <tbody>
           {apartados.map((a) => (
@@ -228,7 +228,9 @@ function SeccionApartados() {
               <td className="p-3 font-mono">{a.folio}</td>
               <td className="p-3">{a.nombreCliente}</td>
               <td className="p-3">{a.telefonoCliente}</td>
-              <td className="p-3">{a.correoCliente ?? "—"}</td>
+              <td className="p-3">
+                {a.detalles.map((d) => <div key={d.producto.id}>{d.cantidad}× {d.producto.nombre}</div>)}
+              </td>
               <td className="p-3">{pesos(a.total)}</td>
               <td className="p-3">{a.estado}</td>
               <td className="p-3">
