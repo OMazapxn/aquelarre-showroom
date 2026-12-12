@@ -33,6 +33,25 @@ function SeccionProductos() {
   const [editando, setEditando] = useState<number | null>(null); // id del producto en edicion
   const [form, setForm] = useState({ nombre: "", precio: "", existencias: "", categoriaId: "", emprendedorId: "", imagenUrl: "", descripcion: "" });
   const [error, setError] = useState("");
+  const [subiendo, setSubiendo] = useState(false); // true mientras se sube una imagen
+
+  // Sube una imagen a Cloudinary (preset unsigned) y guarda el link que devuelve
+  async function subirImagen(archivo: File) {
+    setSubiendo(true);
+    try {
+      const datos = new FormData();
+      datos.append("file", archivo);
+      datos.append("upload_preset", "aquelarre_unsigned");
+      const res = await fetch("https://api.cloudinary.com/v1_1/dgetdc9gb/image/upload", { method: "POST", body: datos });
+      const json = await res.json();
+      // Usamos la forma con funcion para no perder lo que se escriba mientras sube
+      if (json.secure_url) setForm((f) => ({ ...f, imagenUrl: json.secure_url }));
+      else setError("No se pudo subir la imagen");
+    } catch {
+      setError("No se pudo subir la imagen");
+    }
+    setSubiendo(false);
+  }
 
   // Carga los productos y los catalogos para los menus
   async function cargar() {
@@ -117,7 +136,13 @@ function SeccionProductos() {
             {emprendedores.map((em) => <option key={em.id} value={em.id}>{em.nombreMarca}</option>)}
           </select>
         </div>
-        <div><label className="etiqueta">Imagen (URL, opcional)</label><input className="campo" value={form.imagenUrl} onChange={(e) => setForm({ ...form, imagenUrl: e.target.value })} /></div>
+        <div>
+          <label className="etiqueta">Imagen (opcional)</label>
+          <input className="campo" placeholder="Pega una URL…" value={form.imagenUrl} onChange={(e) => setForm({ ...form, imagenUrl: e.target.value })} />
+          <input className="campo mt-2" type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && subirImagen(e.target.files[0])} />
+          {subiendo && <p className="mt-1 text-[13px] text-plum/50">Subiendo imagen…</p>}
+          {form.imagenUrl && <img src={form.imagenUrl} alt="" className="mt-2 h-20 rounded object-cover" />}
+        </div>
         <div><label className="etiqueta">Descripcion (opcional)</label><input className="campo" value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} /></div>
         {error && <p className="text-[13px] text-carmin">{error}</p>}
         <div className="flex gap-2">
