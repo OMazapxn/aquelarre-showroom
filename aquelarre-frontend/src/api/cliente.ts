@@ -8,7 +8,7 @@ export interface Meta { total: number; pagina: number; limite: number; paginas: 
 export interface Usuario { id: number; nombre: string; correo: string; telefono: string | null; rol: "CLIENTE" | "ADMIN" }
 export interface DetalleApartado { cantidad: number; precioUnitario: number; subtotal: number; producto: { id: number; nombre: string; imagenUrl: string | null } }
 export interface Apartado {
-  id: number; folio: string; nombreCliente: string; telefonoCliente: string; estado: string; total: number;
+  id: number; folio: string; nombreCliente: string; telefonoCliente: string; correoCliente: string | null; estado: string; total: number;
   notas: string | null; fechaLimite: string; creadoEn: string; detalles: DetalleApartado[];
 }
 export interface InfoLocal { nombre: string; direccion: string; telefono: string | null; horarioAtencion: string; diasVigenciaApartado: number }

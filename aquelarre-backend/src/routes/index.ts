@@ -8,11 +8,13 @@ import { loginRules, registroRules } from "../validators/auth.validator";
 import { categoriaRules, emprendedorRules, listarProductosRules, productoRules } from "../validators/catalogo.validator";
 import { cambiarEstadoRules, crearApartadoRules, folioRules, listarApartadosRules } from "../validators/apartados.validator";
 import { listarMensajesRules, localRules, mensajeRules } from "../validators/contacto.validator";
+import { crearAdminRules, listarUsuariosRules } from "../validators/usuarios.validator";
 import * as auth from "../controllers/auth.controller";
 import * as catalogo from "../controllers/catalogo.controller";
 import * as productos from "../controllers/productos.controller";
 import * as apartados from "../controllers/apartados.controller";
 import * as contacto from "../controllers/contacto.controller";
+import * as usuarios from "../controllers/usuarios.controller";
 
 const router = Router();
 const soloAdmin = [autenticar, autorizar("ADMIN")];
@@ -61,6 +63,10 @@ router.get("/apartados/mis-apartados", autenticar, apartados.misApartados);
 router.get("/apartados/folio/:folio", folioRules, validar, apartados.porFolio);
 router.get("/apartados", soloAdmin, listarApartadosRules, validar, apartados.listar);
 router.patch("/apartados/:id/estado", soloAdmin, idParam, cambiarEstadoRules, validar, apartados.cambiarEstado);
+
+// ---------- Usuarios (solo admin) ----------
+router.get("/usuarios", soloAdmin, listarUsuariosRules, validar, usuarios.listar);
+router.post("/usuarios", soloAdmin, crearAdminRules, validar, usuarios.crearAdmin);
 
 // ---------- Contacto y local ----------
 router.post("/mensajes", mensajeRules, validar, contacto.crearMensaje);

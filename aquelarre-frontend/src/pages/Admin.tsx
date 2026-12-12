@@ -1,12 +1,12 @@
 // Panel de administracion (solo ADMIN). Dos secciones: productos y apartados.
 import { FormEvent, useEffect, useState } from "react";
-import { api, pesos, Apartado, Categoria, Producto } from "../api/cliente";
+import { api, pesos, Apartado, Categoria, Producto, Usuario } from "../api/cliente";
 
 // La lista de emprendedores no esta en cliente.ts, la definimos aqui
 interface Emprendedor { id: number; nombreMarca: string }
 
 export default function Admin() {
-  const [pestana, setPestana] = useState<"productos" | "apartados">("productos");
+  const [pestana, setPestana] = useState<"productos" | "apartados" | "cuentas">("productos");
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -16,10 +16,13 @@ export default function Admin() {
       <div className="mt-6 flex gap-2">
         <button onClick={() => setPestana("productos")} className={pestana === "productos" ? "btn-bruja" : "btn-borde"}>Productos</button>
         <button onClick={() => setPestana("apartados")} className={pestana === "apartados" ? "btn-bruja" : "btn-borde"}>Apartados</button>
+        <button onClick={() => setPestana("cuentas")} className={pestana === "cuentas" ? "btn-bruja" : "btn-borde"}>Cuentas</button>
       </div>
 
       <div className="mt-6">
-        {pestana === "productos" ? <SeccionProductos /> : <SeccionApartados />}
+        {pestana === "productos" && <SeccionProductos />}
+        {pestana === "apartados" && <SeccionApartados />}
+        {pestana === "cuentas" && <SeccionCuentas />}
       </div>
     </div>
   );
@@ -217,13 +220,15 @@ function SeccionApartados() {
       </div>
       <table className="w-full text-[13px]">
         <thead className="bg-bruja-50 text-left text-plum/60">
-          <tr><th className="p-3">Folio</th><th className="p-3">Cliente</th><th className="p-3">Total</th><th className="p-3">Estado</th><th className="p-3">Cambiar a</th></tr>
+          <tr><th className="p-3">Folio</th><th className="p-3">Cliente</th><th className="p-3">Telefono</th><th className="p-3">Correo</th><th className="p-3">Total</th><th className="p-3">Estado</th><th className="p-3">Cambiar a</th></tr>
         </thead>
         <tbody>
           {apartados.map((a) => (
             <tr key={a.id} className="border-t border-bruja-100">
               <td className="p-3 font-mono">{a.folio}</td>
               <td className="p-3">{a.nombreCliente}</td>
+              <td className="p-3">{a.telefonoCliente}</td>
+              <td className="p-3">{a.correoCliente ?? "—"}</td>
               <td className="p-3">{pesos(a.total)}</td>
               <td className="p-3">{a.estado}</td>
               <td className="p-3">
@@ -237,6 +242,76 @@ function SeccionApartados() {
         </tbody>
       </table>
       {apartados.length === 0 && <p className="mt-4 text-center text-plum/50">No hay apartados.</p>}
+    </div>
+  );
+}
+
+// ---------- Seccion de cuentas (clientes y crear admin) ----------
+function SeccionCuentas() {
+  const [clientes, setClientes] = useState<Usuario[]>([]);
+  const [form, setForm] = useState({ nombre: "", correo: "", telefono: "", contrasena: "" });
+  const [error, setError] = useState("");
+  const [mensaje, setMensaje] = useState("");
+
+  async function cargar() {
+    const r = await api<Usuario[]>("/usuarios?rol=CLIENTE");
+    setClientes(r.data);
+  }
+  useEffect(() => { cargar().catch((err) => setError(err.message ?? "Error al cargar")); }, []);
+
+  // Crea un administrador nuevo
+  async function crear(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setMensaje("");
+    const cuerpo = {
+      nombre: form.nombre,
+      correo: form.correo,
+      contrasena: form.contrasena,
+      ...(form.telefono && { telefono: form.telefono }),
+    };
+    try {
+      await api("/usuarios", { metodo: "POST", cuerpo });
+      setMensaje("Administrador creado: " + form.correo);
+      setForm({ nombre: "", correo: "", telefono: "", contrasena: "" });
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  return (
+    <div className="grid gap-6 md:grid-cols-[320px_1fr]">
+      {/* Formulario para crear un administrador */}
+      <form onSubmit={crear} className="tarjeta flex h-fit flex-col gap-3 p-5">
+        <h2 className="font-display text-xl font-bold">Nuevo administrador</h2>
+        {error && <p className="text-[13px] text-carmin">{error}</p>}
+        {mensaje && <p className="text-[13px] text-bruja">{mensaje}</p>}
+        <div><label className="etiqueta">Nombre</label><input className="campo" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} /></div>
+        <div><label className="etiqueta">Correo</label><input className="campo" type="email" value={form.correo} onChange={(e) => setForm({ ...form, correo: e.target.value })} /></div>
+        <div><label className="etiqueta">Telefono (opcional)</label><input className="campo" value={form.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })} /></div>
+        <div><label className="etiqueta">Contrasena</label><input className="campo" type="password" value={form.contrasena} onChange={(e) => setForm({ ...form, contrasena: e.target.value })} /></div>
+        <button className="btn-bruja">Crear administrador</button>
+      </form>
+
+      {/* Lista de clientes registrados */}
+      <div className="tarjeta p-5">
+        <h2 className="mb-4 font-display text-xl font-bold">Clientes registrados</h2>
+        <table className="w-full text-[13px]">
+          <thead className="bg-bruja-50 text-left text-plum/60">
+            <tr><th className="p-3">Nombre</th><th className="p-3">Correo</th><th className="p-3">Telefono</th></tr>
+          </thead>
+          <tbody>
+            {clientes.map((c) => (
+              <tr key={c.id} className="border-t border-bruja-100">
+                <td className="p-3">{c.nombre}</td>
+                <td className="p-3">{c.correo}</td>
+                <td className="p-3">{c.telefono ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {clientes.length === 0 && <p className="mt-4 text-center text-plum/50">No hay clientes.</p>}
+      </div>
     </div>
   );
 }
