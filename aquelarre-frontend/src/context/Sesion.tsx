@@ -8,6 +8,7 @@ interface Sesion {
   login: (correo: string, contrasena: string) => Promise<void>;
   registro: (datos: { nombre: string; correo: string; contrasena: string; telefono?: string }) => Promise<void>;
   salir: () => void;
+  actualizarUsuario: (usuario: Usuario) => void; // tras editar sus datos
 }
 
 const Contexto = createContext<Sesion | null>(null);
@@ -40,6 +41,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       guardarToken(null);
       setUsuario(null);
     },
+    actualizarUsuario: setUsuario,
   };
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

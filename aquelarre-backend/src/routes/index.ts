@@ -4,7 +4,7 @@ import rateLimit from "express-rate-limit";
 import { autenticar, autenticacionOpcional, autorizar } from "../middlewares/auth";
 import { validar } from "../middlewares/validar";
 import { idParam } from "../validators/comunes";
-import { loginRules, registroRules } from "../validators/auth.validator";
+import { contrasenaRules, loginRules, registroRules, telefonoRules } from "../validators/auth.validator";
 import { categoriaRules, emprendedorRules, listarProductosRules, productoRules } from "../validators/catalogo.validator";
 import { cambiarEstadoRules, crearApartadoRules, folioRules, listarApartadosRules } from "../validators/apartados.validator";
 import { listarMensajesRules, localRules, mensajeRules } from "../validators/contacto.validator";
@@ -36,6 +36,8 @@ router.get("/salud", (_req, res) => {
 router.post("/auth/registro", limiteAuth, registroRules, validar, auth.registro);
 router.post("/auth/login", limiteAuth, loginRules, validar, auth.login);
 router.get("/auth/perfil", autenticar, auth.perfil);
+router.patch("/auth/perfil", autenticar, telefonoRules, validar, auth.actualizarTelefono);
+router.patch("/auth/contrasena", autenticar, limiteAuth, contrasenaRules, validar, auth.cambiarContrasena);
 
 // ---------- Categorías ----------
 router.get("/categorias", autenticacionOpcional, catalogo.listarCategorias);

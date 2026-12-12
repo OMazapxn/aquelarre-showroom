@@ -43,3 +43,18 @@ export async function perfil(id: number) {
   if (!usuario) throw ApiError.noEncontrado("Usuario");
   return usuario;
 }
+
+// El usuario cambia su propio teléfono (vacío lo borra)
+export async function actualizarTelefono(id: number, telefono: string) {
+  return prisma.usuario.update({ where: { id }, data: { telefono: telefono || null }, select: camposPublicos });
+}
+
+// El usuario cambia su contraseña; se pide la actual para confirmar que es él
+export async function cambiarContrasena(id: number, actual: string, nueva: string) {
+  const usuario = await prisma.usuario.findUnique({ where: { id } });
+  if (!usuario) throw ApiError.noEncontrado("Usuario");
+  if (!(await bcrypt.compare(actual, usuario.contrasenaHash))) {
+    throw ApiError.badRequest("La contraseña actual no es correcta", [{ campo: "contrasenaActual", mensaje: "La contraseña actual no es correcta" }]);
+  }
+  await prisma.usuario.update({ where: { id }, data: { contrasenaHash: await bcrypt.hash(nueva, 10) } });
+}

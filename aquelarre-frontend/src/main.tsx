@@ -13,6 +13,7 @@ import Detalle from "./pages/Detalle";
 import Entrar from "./pages/Entrar";
 import Inicio from "./pages/Inicio";
 import MiCuenta from "./pages/MiCuenta";
+import MisDatos from "./pages/MisDatos";
 import Admin from "./pages/Admin";
 import RutaAdmin from "./components/RutaAdmin";
 import "./index.css";
@@ -30,6 +31,7 @@ const router = createBrowserRouter([
       { path: "/confirmacion/:folio", element: <Confirmacion /> },
       { path: "/entrar", element: <Entrar /> },
       { path: "/mi-cuenta", element: <MiCuenta /> },
+      { path: "/mis-datos", element: <MisDatos /> },
       { path: "/admin", element: <RutaAdmin><Admin /></RutaAdmin> },
     ],
   },

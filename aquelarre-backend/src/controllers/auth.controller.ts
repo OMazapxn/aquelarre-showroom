@@ -17,3 +17,14 @@ export async function login(req: Request, res: Response) {
 export async function perfil(req: Request, res: Response) {
   ok(res, await authService.perfil(req.usuario!.id));
 }
+
+export async function actualizarTelefono(req: Request, res: Response) {
+  const { telefono } = matchedData(req, { locations: ["body"] });
+  ok(res, await authService.actualizarTelefono(req.usuario!.id, telefono));
+}
+
+export async function cambiarContrasena(req: Request, res: Response) {
+  const { contrasenaActual, contrasenaNueva } = matchedData(req, { locations: ["body"] });
+  await authService.cambiarContrasena(req.usuario!.id, contrasenaActual, contrasenaNueva);
+  ok(res, { mensaje: "Contraseña actualizada" });
+}
