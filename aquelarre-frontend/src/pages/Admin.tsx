@@ -166,8 +166,15 @@ function SeccionApartados() {
 
   // Cambia el estado de un apartado (solo el admin puede)
   async function cambiarEstado(id: number, estado: string) {
-    await api("/apartados/" + id + "/estado", { metodo: "PATCH", cuerpo: { estado } });
-    await cargar();
+    // Recogido es final (solo se puede corregir a Listo), pedimos confirmacion para no marcarlo por error
+    if (estado === "RECOGIDO" && !confirm("¿Marcar como RECOGIDO? Después solo se podrá corregir regresándolo a LISTO.")) return;
+    try {
+      await api("/apartados/" + id + "/estado", { metodo: "PATCH", cuerpo: { estado } });
+      await cargar();
+    } catch (e) {
+      // Si el backend no permite ese cambio, mostramos el motivo
+      alert((e as Error).message);
+    }
   }
 
   return (

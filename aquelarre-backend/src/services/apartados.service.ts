@@ -23,11 +23,12 @@ const detalleCompleto = {
   },
 };
 
-// Transiciones permitidas: un apartado recogido, cancelado o expirado ya no cambia
+// Transiciones permitidas. Recogido solo se puede corregir a Listo (por si el admin lo marco por error);
+// cancelado o expirado ya no cambian.
 const transiciones: Record<EstadoApartado, EstadoApartado[]> = {
   PENDIENTE: ["LISTO", "CANCELADO", "EXPIRADO"],
   LISTO: ["RECOGIDO", "CANCELADO", "EXPIRADO"],
-  RECOGIDO: [],
+  RECOGIDO: ["LISTO"],
   CANCELADO: [],
   EXPIRADO: [],
 };
