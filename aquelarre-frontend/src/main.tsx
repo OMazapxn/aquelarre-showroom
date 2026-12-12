@@ -13,6 +13,8 @@ import Detalle from "./pages/Detalle";
 import Entrar from "./pages/Entrar";
 import Inicio from "./pages/Inicio";
 import MiCuenta from "./pages/MiCuenta";
+import Admin from "./pages/Admin";
+import RutaAdmin from "./components/RutaAdmin";
 import "./index.css";
 
 const clienteConsultas = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
@@ -28,6 +30,7 @@ const router = createBrowserRouter([
       { path: "/confirmacion/:folio", element: <Confirmacion /> },
       { path: "/entrar", element: <Entrar /> },
       { path: "/mi-cuenta", element: <MiCuenta /> },
+      { path: "/admin", element: <RutaAdmin><Admin /></RutaAdmin> },
     ],
   },
 ]);

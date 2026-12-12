@@ -1,19 +1,18 @@
 // Inicio de sesión y registro: POST /api/auth/login y POST /api/auth/registro
 import { FormEvent, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { ApiError } from "../api/cliente";
 import { MensajeError } from "../components/Estados";
 import { useSesion } from "../context/Sesion";
 
 export default function Entrar() {
   const { usuario, login, registro } = useSesion();
-  const navegar = useNavigate();
   const [modo, setModo] = useState<"login" | "registro">("login");
   const [form, setForm] = useState({ nombre: "", correo: "", contrasena: "", telefono: "" });
   const [error, setError] = useState<unknown>(null);
   const [enviando, setEnviando] = useState(false);
 
-  if (usuario) return <Navigate to="/mi-cuenta" replace />;
+  if (usuario) return <Navigate to={usuario.rol === "ADMIN" ? "/admin" : "/mi-cuenta"} replace />;
   const errores = error instanceof ApiError ? error.porCampo() : {};
   const campo = (k: keyof typeof form) => ({ id: k, value: form[k], className: "campo", onChange: (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value }) });
   const aviso = (k: string) => errores[k] && <p className="mt-1 text-[12px] text-carmin">{errores[k]}</p>;
@@ -25,7 +24,6 @@ export default function Entrar() {
     try {
       if (modo === "login") await login(form.correo, form.contrasena);
       else await registro({ nombre: form.nombre, correo: form.correo, contrasena: form.contrasena, ...(form.telefono && { telefono: form.telefono }) });
-      navegar("/mi-cuenta");
     } catch (err) {
       setError(err);
     } finally {

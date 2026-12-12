@@ -39,6 +39,7 @@ export default function Layout() {
             <NavLink to="/" end className={enlace}>Inicio</NavLink>
             <NavLink to="/catalogo" className={enlace}>Catálogo</NavLink>
             {usuario && <NavLink to="/mi-cuenta" className={enlace}>Mis apartados</NavLink>}
+            {usuario?.rol === "ADMIN" && <NavLink to="/admin" className={enlace}>Admin</NavLink>}
           </nav>
           <div className="ml-auto flex items-center gap-3 sm:gap-4">
             <form onSubmit={buscar} className="hidden h-9 w-56 items-center gap-2 rounded-full border border-bruja-100 bg-bruja-50 px-4 lg:flex">
