@@ -33,11 +33,6 @@ const transiciones: Record<EstadoApartado, EstadoApartado[]> = {
   EXPIRADO: [],
 };
 
-// Un apartado "reserva" piezas del inventario mientras está Listo o Recogido
-function reservaStock(estado: EstadoApartado) {
-  return estado === "LISTO" || estado === "RECOGIDO";
-}
-
 export async function crear(datos: NuevoApartado, usuarioId?: number) {
   // Si el mismo producto viene repetido en el carrito, se suman las cantidades
   const cantidades = new Map<number, number>();
@@ -49,7 +44,18 @@ export async function crear(datos: NuevoApartado, usuarioId?: number) {
     const faltantes = ids.filter((id) => !productos.some((p) => p.id === id));
     if (faltantes.length) throw ApiError.badRequest("Algunos productos no existen o ya no están disponibles", { productos: faltantes });
 
-    // El stock NO se descuenta al apartar: se descuenta cuando el admin pasa el apartado a Listo/Recogido
+    // Descuenta existencias de forma condicional para evitar apartar más piezas de las que hay
+    const sinExistencias: { productoId: number; disponibles: number; solicitadas: number }[] = [];
+    for (const producto of productos) {
+      const solicitadas = cantidades.get(producto.id)!;
+      const { count } = await tx.producto.updateMany({
+        where: { id: producto.id, existencias: { gte: solicitadas } },
+        data: { existencias: { decrement: solicitadas } },
+      });
+      if (count === 0) sinExistencias.push({ productoId: producto.id, disponibles: producto.existencias, solicitadas });
+    }
+    if (sinExistencias.length) throw ApiError.conflicto("No hay existencias suficientes", sinExistencias);
+
     const detalles = productos.map((p) => {
       const cantidad = cantidades.get(p.id)!;
       return { productoId: p.id, cantidad, precioUnitario: p.precio, subtotal: p.precio.mul(cantidad) };
@@ -118,24 +124,8 @@ export async function cambiarEstado(id: number, nuevo: EstadoApartado) {
       throw ApiError.conflicto(`No se puede cambiar de ${apartado.estado} a ${nuevo}`);
     }
 
-    const estabaReservado = reservaStock(apartado.estado);
-    const quedaReservado = reservaStock(nuevo);
-
-    // Al pasar a Listo/Recogido se descuentan las piezas del inventario (validando que haya existencias)
-    if (!estabaReservado && quedaReservado) {
-      const sinExistencias: { productoId: number; solicitadas: number }[] = [];
-      for (const d of apartado.detalles) {
-        const { count } = await tx.producto.updateMany({
-          where: { id: d.productoId, existencias: { gte: d.cantidad } },
-          data: { existencias: { decrement: d.cantidad } },
-        });
-        if (count === 0) sinExistencias.push({ productoId: d.productoId, solicitadas: d.cantidad });
-      }
-      if (sinExistencias.length) throw ApiError.conflicto("No hay existencias suficientes", sinExistencias);
-    }
-
-    // Si se cancela o expira un apartado que ya había descontado, las piezas regresan
-    if (estabaReservado && !quedaReservado) {
+    // Si el apartado se cancela o expira, las piezas regresan al inventario
+    if (nuevo === "CANCELADO" || nuevo === "EXPIRADO") {
       for (const d of apartado.detalles) {
         await tx.producto.update({ where: { id: d.productoId }, data: { existencias: { increment: d.cantidad } } });
       }
